@@ -491,3 +491,21 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* (slide viewer for the original field guide was removed) */
+
+
+/* ===== Hero slideshow: crossfade cover photos every 3 s ===== */
+(function () {
+  function initHeroSlideshow() {
+    var imgs = document.querySelectorAll(".hero-full .hero-img");
+    if (imgs.length < 2) return;
+    imgs.forEach(function (img) { img.loading = "eager"; });
+    var i = 0;
+    setInterval(function () {
+      imgs[i].classList.remove("is-active");
+      i = (i + 1) % imgs.length;
+      imgs[i].classList.add("is-active");
+    }, 3000);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initHeroSlideshow);
+  else initHeroSlideshow();
+})();

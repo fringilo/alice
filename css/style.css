@@ -156,6 +156,11 @@ code {
   width: 100%; height: 100%; object-fit: cover;
   object-position: 50% 70%;
 }
+.hero-full .hero-img { opacity: 0; transition: opacity 1.2s ease; }
+.hero-full .hero-img.is-active { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-full .hero-img { transition: none; }
+}
 .hero-full .hero-overlay {
   position: absolute; inset: 0;
   background: linear-gradient(to top,
