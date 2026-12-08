@@ -15,10 +15,6 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
-    match /vlogs/{id} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
     match /siteText/{id} {
       allow read: if true;
       allow write: if isAdmin();

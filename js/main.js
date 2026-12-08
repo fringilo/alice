@@ -430,42 +430,6 @@ function renderPhotoStrip(targetId, count = 3) {
   });
 }
 
-/* ---------- Vlogs ---------- */
-function renderVlogs(targetId, limit) {
-  const target = document.getElementById(targetId);
-  if (!target) return;
-  let vlogs = (window.LAGOTTO_VLOGS || []).slice()
-    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  if (limit) vlogs = vlogs.slice(0, limit);
-
-  if (!vlogs.length) {
-    target.innerHTML = `<div class="empty-state">
-      <h3>${tr("Prvé video už čoskoro", "First video coming soon")}</h3>
-      <p>${tr("Zatiaľ nás sledujte na", "In the meantime, follow us on")}
-      <a href="https://www.instagram.com/la_gioia_tto/" target="_blank" rel="noopener">${tr("Instagrame", "Instagram")}</a>.</p>
-    </div>`;
-    return;
-  }
-
-  target.innerHTML = vlogs.map(v => {
-    const title = pick(v, "title");
-    const frame = v.type === "youtube"
-      ? `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}"
-           title="${title}" allowfullscreen loading="lazy"></iframe>`
-      : `<video src="${asset(v.src)}" controls preload="metadata"></video>`;
-    const desc = pick(v, "description");
-    return `
-      <div class="video-card">
-        <div class="frame">${frame}</div>
-        <div class="info">
-          <h3>${title}</h3>
-          <div class="meta">${formatDate(v.date)}</div>
-          ${desc ? `<p>${desc}</p>` : ""}
-        </div>
-      </div>`;
-  }).join("");
-}
-
 /* ---------- Truffle & Curl chrome: header blur + scroll reveal ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   const header = document.querySelector(".site-header");

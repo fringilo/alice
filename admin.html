@@ -134,7 +134,6 @@
     <div class="tabs">
       <button data-tab="posts" class="active">📝 Príspevky</button>
       <button data-tab="gallery">📷 Fotky</button>
-      <button data-tab="vlogs">🎬 Vlogy</button>
       <button data-tab="comments">💬 Komentáre</button>
     </div>
 
@@ -257,51 +256,6 @@
       </div>
     </div>
 
-    <!-- VLOGS -->
-    <div id="tab-vlogs" class="hidden">
-      <div class="admin-card">
-        <h2 id="vlog-form-title">Pridať vlog</h2>
-        <form id="vlog-form">
-          <input type="hidden" id="vlog-id">
-          <div class="field">
-            <label for="vlog-url">YouTube odkaz alebo ID videa</label>
-            <input type="text" id="vlog-url" placeholder="https://www.youtube.com/watch?v=…" required>
-            <div class="hint">Video najprv nahraj na YouTube (môže byť „Nezaradené/Unlisted“), potom sem vlož odkaz.</div>
-          </div>
-          <div class="two-col">
-            <div class="field">
-              <label for="vlog-title">Názov (SK)</label>
-              <input type="text" id="vlog-title" required>
-            </div>
-            <div class="field">
-              <label for="vlog-title-en">Názov (EN, voliteľné)</label>
-              <input type="text" id="vlog-title-en">
-            </div>
-          </div>
-          <div class="two-col">
-            <div class="field">
-              <label for="vlog-desc">Popis (SK)</label>
-              <input type="text" id="vlog-desc">
-            </div>
-            <div class="field">
-              <label for="vlog-desc-en">Popis (EN, voliteľné)</label>
-              <input type="text" id="vlog-desc-en">
-            </div>
-          </div>
-          <div class="field">
-            <label for="vlog-date">Dátum</label>
-            <input type="date" id="vlog-date" required>
-          </div>
-          <button class="btn" type="submit">Uložiť vlog</button>
-          <button class="btn secondary hidden" type="button" id="vlog-cancel">Zrušiť úpravu</button>
-        </form>
-      </div>
-      <div class="admin-card">
-        <h2>Existujúce vlogy</h2>
-        <div id="vlogs-list"></div>
-      </div>
-    </div>
-
     <!-- COMMENTS -->
     <div id="tab-comments" class="hidden">
       <div class="admin-card">
@@ -372,7 +326,7 @@ if (!window.FIREBASE_CONFIG) {
   document.querySelectorAll(".tabs button").forEach(b => {
     b.addEventListener("click", () => {
       document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("active", x === b));
-      ["posts", "gallery", "vlogs", "comments"].forEach(t => show("tab-" + t, t === b.dataset.tab));
+      ["posts", "gallery", "comments"].forEach(t => show("tab-" + t, t === b.dataset.tab));
     });
   });
 
@@ -409,14 +363,8 @@ if (!window.FIREBASE_CONFIG) {
   };
   const htmlToText = h => (h || "").replace(/<\/p>\s*<p>/g, "\n").replace(/<\/?p>/g, "").trim();
 
-  const parseYoutube = v => {
-    v = v.trim();
-    const m = v.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
-    return m ? m[1] : (/^[\w-]{6,}$/.test(v) ? v : null);
-  };
-
   /* ---------- data lists ---------- */
-  const cache = { posts: [], gallery: [], vlogs: [], postImages: [], comments: [] };
+  const cache = { posts: [], gallery: [], postImages: [], comments: [] };
 
   async function loadList(name) {
     const snap = await getDocs(collection(db, name));
@@ -428,7 +376,7 @@ if (!window.FIREBASE_CONFIG) {
   async function refreshAll() {
     try {
       await renderPostsList();
-      await Promise.all([renderGalleryList(), renderVlogsList(), renderCommentsList()]);
+      await Promise.all([renderGalleryList(), renderCommentsList()]);
     } catch (e) {
       toast("Načítanie obsahu zlyhalo – je vytvorená Firestore databáza?");
       console.warn(e);
@@ -723,35 +671,6 @@ if (!window.FIREBASE_CONFIG) {
     }
   });
 
-  /* ---------- vlogs ---------- */
-  async function renderVlogsList() {
-    const list = await loadList("vlogs");
-    const box = $("vlogs-list");
-    box.innerHTML = list.length ? "" : "<p>Zatiaľ žiadne vlogy vo Firestore.</p>";
-    list.forEach(v => box.appendChild(row({
-      img: v.type === "youtube" ? `https://i.ytimg.com/vi/${v.id}/default.jpg` : null,
-      title: v.title, date: v.date,
-      onEdit: () => {
-        $("vlog-id").value = v._id;
-        $("vlog-url").value = v.id || "";
-        $("vlog-title").value = v.title || "";
-        $("vlog-title-en").value = v.title_en || "";
-        $("vlog-desc").value = v.description || "";
-        $("vlog-desc-en").value = v.description_en || "";
-        $("vlog-date").value = v.date || today();
-        $("vlog-form-title").textContent = "Upraviť vlog";
-        show("vlog-cancel");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      },
-      onDel: async () => {
-        if (!confirmDel()) return;
-        await deleteDoc(doc(db, "vlogs", v._id));
-        toast("Vlog vymazaný.");
-        renderVlogsList();
-      },
-    })));
-  }
-
   /* ---------- comments moderation ---------- */
   async function renderCommentsList() {
     const list = await loadList("comments");
@@ -789,46 +708,9 @@ if (!window.FIREBASE_CONFIG) {
     });
   }
 
-  const resetVlogForm = () => {
-    $("vlog-form").reset();
-    $("vlog-id").value = "";
-    $("vlog-date").value = today();
-    $("vlog-form-title").textContent = "Pridať vlog";
-    show("vlog-cancel", false);
-  };
-  $("vlog-cancel").addEventListener("click", resetVlogForm);
-
-  $("vlog-form").addEventListener("submit", async e => {
-    e.preventDefault();
-    const ytId = parseYoutube($("vlog-url").value);
-    if (!ytId) { toast("Neplatný YouTube odkaz alebo ID."); return; }
-    const data = {
-      type: "youtube",
-      id: ytId,
-      title: $("vlog-title").value.trim(),
-      description: $("vlog-desc").value.trim(),
-      date: $("vlog-date").value,
-    };
-    const tEn = $("vlog-title-en").value.trim();
-    const dEn = $("vlog-desc-en").value.trim();
-    if (tEn) data.title_en = tEn;
-    if (dEn) data.description_en = dEn;
-    try {
-      const id = $("vlog-id").value;
-      if (id) await updateDoc(doc(db, "vlogs", id), data);
-      else await addDoc(collection(db, "vlogs"), data);
-      toast(id ? "Vlog upravený." : "Vlog pridaný.");
-      resetVlogForm();
-      renderVlogsList();
-    } catch (err) {
-      toast("Uloženie zlyhalo: " + (err.code || err.message));
-    }
-  });
-
   /* defaults */
   $("post-date").value = today();
   $("gal-date").value = today();
-  $("vlog-date").value = today();
 }
 </script>
 </body>

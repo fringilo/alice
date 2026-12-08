@@ -1,8 +1,8 @@
 # Lagotto Romagnolo – website
 
 Static website about the Lagotto Romagnolo breed: a breed guide (built from the
-*Lagotto Romagnolo Field Guide* presentation), a diary/blog, a photo gallery
-and a vlog page. No build tools, no dependencies — plain HTML/CSS/JS.
+*Lagotto Romagnolo Field Guide* presentation), a diary/blog and a photo
+gallery. No build tools, no dependencies — plain HTML/CSS/JS.
 
 The site is bilingual: Slovak pages live in the root, English pages in `en/`.
 Every page has a SK/EN switch in the navigation.
@@ -30,16 +30,15 @@ static hosting — upload the whole folder.
 | `plemeno.html` | `en/breed.html` | Breed guide — history, FCI standard, coat, temperament, truffle training, health, suitability + the original presentation as a slide viewer |
 | `blog.html` | `en/blog.html` | Diary / blog |
 | `galeria.html` | `en/gallery.html` | Photo gallery with lightbox |
-| `vlogy.html` | `en/vlogs.html` | Vlogs (YouTube embeds or local video files) |
 
 ## Admin interface (Firebase)
 
 The site has a browser-based admin at `admin.html` (linked discreetly in the
 footer). After logging in (Firebase Authentication, email/password) you can add,
-edit and delete diary posts, gallery photos and vlogs directly on the website —
+edit and delete diary posts and gallery photos directly on the website —
 no file editing needed. Content is stored in **Firestore**; photos are compressed
 in the browser (max 1600 px JPEG) and stored inline, so the free Spark plan is
-enough. Videos are added as YouTube links.
+enough.
 
 The gallery is fully managed from admin (the static `js/data/gallery.js` seed is
 empty). You can group photos into **albums (folders)**: create an album, then
@@ -110,33 +109,16 @@ Add an entry at the top of the list:
   caption_en: "Caption", date: "2026-06-15" },
 ```
 
-### New vlog — `js/data/vlogs.js`
-
-YouTube (take the ID from the video URL):
-
-```js
-{ type: "youtube", id: "ABC123xyz", title: "Plávanie v jazere", date: "2026-06-15", description: "..." },
-```
-
-Local video file (copy it into `assets/video/`):
-
-```js
-{ type: "file", src: "assets/video/plavanie.mp4", title: "Plávanie", date: "2026-06-15", description: "..." },
-```
-
 ## Folder structure
 
 ```
-index.html, plemeno.html, blog.html, galeria.html, vlogy.html   (Slovak)
-en/index.html, en/breed.html, en/blog.html,
-en/gallery.html, en/vlogs.html                                  (English)
+index.html, plemeno.html, blog.html, galeria.html              (Slovak)
+en/index.html, en/breed.html, en/blog.html, en/gallery.html   (English)
 css/style.css          – "Truffle & Curl" theme (from design_Sticht/, implemented in plain CSS)
-js/main.js             – rendering logic (posts, gallery, lightbox, vlogs, slide viewer)
+js/main.js             – rendering logic (posts, gallery, lightbox, slide viewer)
 js/data/posts.js       – diary posts        ← edit to add content
 js/data/gallery.js     – gallery photos     ← edit to add content
-js/data/vlogs.js       – vlogs              ← edit to add content
 assets/img/            – site imagery (hero, profile, coat)
 assets/gallery/        – your photos
-assets/video/          – your local videos
 
 ```

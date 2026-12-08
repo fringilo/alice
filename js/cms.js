@@ -1,5 +1,5 @@
 /* ===== CMS bridge: merge Firestore content into the static site =====
-   Loads posts/gallery/vlogs from Firestore (when FIREBASE_CONFIG is set),
+   Loads posts/gallery from Firestore (when FIREBASE_CONFIG is set),
    appends them to the static window.LAGOTTO_* arrays and fires "cms-ready"
    so pages can re-render. The site works unchanged without Firebase. */
 
@@ -25,14 +25,13 @@
       }
     };
 
-    const [posts, gallery, vlogs, postImages] = await Promise.all([
-      load("posts"), load("gallery"), load("vlogs"), load("postImages"),
+    const [posts, gallery, postImages] = await Promise.all([
+      load("posts"), load("gallery"), load("postImages"),
     ]);
 
     if (posts.length) window.LAGOTTO_POSTS = [...(window.LAGOTTO_POSTS || []), ...posts];
     if (postImages.length) window.LAGOTTO_POST_IMAGES = [...(window.LAGOTTO_POST_IMAGES || []), ...postImages];
     if (gallery.length) window.LAGOTTO_GALLERY = [...(window.LAGOTTO_GALLERY || []), ...gallery];
-    if (vlogs.length) window.LAGOTTO_VLOGS = [...(window.LAGOTTO_VLOGS || []), ...vlogs];
 
     document.dispatchEvent(new CustomEvent("cms-ready"));
   } catch (e) {
