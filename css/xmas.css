@@ -29,10 +29,44 @@ html.xmas-on {
   --background:              #fbf8f3;
 }
 
-/* ---- Header: warm gold hairline ---- */
-html.xmas-on .site-header {
-  border-bottom-color: rgba(197, 155, 39, .4);
+/* ===========================================================
+   Deep evergreen page background (matches the Stitch variant)
+   Only the "open" sections (section.block without .alt) and the
+   page head sit on the green; .alt sections stay light bands and
+   cards stay white, so their dark text remains readable.
+   =========================================================== */
+html.xmas-on body {
+  background: linear-gradient(180deg, #0b2e1b 0%, #143c27 100%);
+  background-attachment: fixed;
+  color: #eef3ee;
 }
+
+/* loose text that now sits on the green → light / gold */
+html.xmas-on section.block:not(.alt) .section-title,
+html.xmas-on .page-head h1 { color: #f3f0eb; }
+
+html.xmas-on section.block:not(.alt) .section-sub,
+html.xmas-on .page-head p.lead { color: rgba(240, 245, 240, .82); }
+
+html.xmas-on section.block:not(.alt) .section-kicker,
+html.xmas-on .page-head .chip { color: #e9c45f; }        /* brighter gold on green */
+
+html.xmas-on section.block:not(.alt) > .container > .text-link,
+html.xmas-on section.block:not(.alt) > .container > p > .text-link { color: #ffd98a; }
+
+html.xmas-on section.block:not(.alt) .stats-row { border-top-color: rgba(255, 255, 255, .2); }
+html.xmas-on section.block:not(.alt) .stats-row .value { color: #f3f0eb; }
+html.xmas-on section.block:not(.alt) .stats-row .label { color: rgba(240, 245, 240, .72); }
+
+/* footer sits on the green as well */
+html.xmas-on .site-footer { border-top-color: rgba(255, 255, 255, .16); color: rgba(240, 245, 240, .82); }
+html.xmas-on .site-footer a { color: rgba(240, 245, 240, .82); }
+html.xmas-on .site-footer a:hover { color: #ffd98a; }
+html.xmas-on .site-footer .foot-brand { color: #f3f0eb; }
+
+/* keep the sticky bars opaque so the green doesn't bleed through */
+html.xmas-on .site-header { background: rgba(250, 249, 245, .92); border-bottom-color: rgba(197, 155, 39, .4); }
+html.xmas-on .bottom-nav { background: rgba(250, 249, 245, .95); }
 
 /* ---- Hero: deepen the overlay toward evergreen ---- */
 html.xmas-on .hero-full .hero-overlay {
