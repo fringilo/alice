@@ -39,6 +39,19 @@
       hero.insertBefore(g, hero.firstChild);
     }
 
+    // Seasonal hero: crossfade the snow photo with the Christmas photo.
+    // main.js keeps rotating the same <img> elements, so we just swap their
+    // sources (and reframe). The relative path is derived from the existing
+    // src, so this works from both the root and the /en/ pages.
+    var heroImgs = document.querySelectorAll(".hero-full .hero-img");
+    if (heroImgs.length >= 2) {
+      var base = (heroImgs[0].getAttribute("src") || "").replace(/[^\/]+$/, "");
+      heroImgs[0].src = base + "hero-snow.jpg";
+      heroImgs[0].style.objectPosition = "50% 48%";
+      heroImgs[1].src = base + "hero-xmas.jpg";
+      heroImgs[1].style.objectPosition = "50% 60%";
+    }
+
     // Snowfall – skipped when the user prefers reduced motion
     var reduce = window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
