@@ -29,14 +29,30 @@
   document.documentElement.classList.add("xmas-on");
 
   function build() {
-    // Holiday greeting on the homepage hero
-    var hero = document.querySelector(".hero-full .hero-content");
-    if (hero && !hero.querySelector(".xmas-greeting")) {
+    // Holiday greeting. Two copies, toggled by CSS: one overlaid on the
+    // hero (desktop), one dropped below the photo (mobile, where overlaying
+    // the dog looked cramped).
+    function makeGreeting() {
       var g = document.createElement("p");
       g.className = "xmas-greeting";
       g.innerHTML =
         '<span class="flake">❄</span> Veselé Vianoce &amp; Buon Natale <span class="flake">❄</span>';
-      hero.insertBefore(g, hero.firstChild);
+      return g;
+    }
+    var heroContent = document.querySelector(".hero-full .hero-content");
+    if (heroContent && !heroContent.querySelector(".xmas-greeting")) {
+      var gh = makeGreeting();
+      gh.classList.add("xmas-greeting--hero");
+      heroContent.insertBefore(gh, heroContent.firstChild);
+    }
+    var heroFull = document.querySelector(".hero-full");
+    if (heroFull && heroFull.parentNode && !document.querySelector(".xmas-greeting-wrap")) {
+      var wrap = document.createElement("div");
+      wrap.className = "xmas-greeting-wrap";
+      var gb = makeGreeting();
+      gb.classList.add("xmas-greeting--below");
+      wrap.appendChild(gb);
+      heroFull.parentNode.insertBefore(wrap, heroFull.nextSibling);
     }
 
     // Seasonal hero: crossfade the snow photo with the Christmas photo.

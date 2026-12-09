@@ -93,6 +93,17 @@ html.xmas-on .xmas-greeting {
 }
 html.xmas-on .xmas-greeting .flake { color: var(--xmas-gold); font-size: .95rem; }
 
+/* Placement: overlaid on the hero for desktop, below the photo on phones */
+html.xmas-on .xmas-greeting-wrap { display: none; }
+@media (max-width: 768px) {
+  html.xmas-on .xmas-greeting--hero { display: none; }
+  html.xmas-on .xmas-greeting-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 22px 24px 0;
+  }
+}
+
 /* ---- Cards & posts: subtle gold edge ---- */
 html.xmas-on .card,
 html.xmas-on .post,
