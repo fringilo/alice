@@ -58,14 +58,57 @@ html.xmas-on section.block:not(.alt) .stats-row { border-top-color: rgba(255, 25
 html.xmas-on section.block:not(.alt) .stats-row .value { color: #f3f0eb; }
 html.xmas-on section.block:not(.alt) .stats-row .label { color: rgba(240, 245, 240, .72); }
 
-/* footer sits on the green as well */
-html.xmas-on .site-footer { border-top-color: rgba(255, 255, 255, .16); color: rgba(240, 245, 240, .82); }
-html.xmas-on .site-footer a { color: rgba(240, 245, 240, .82); }
-html.xmas-on .site-footer a:hover { color: #ffd98a; }
-html.xmas-on .site-footer .foot-brand { color: #f3f0eb; }
+/* ===========================================================
+   Header & footer: Stitch cranberry red
+   =========================================================== */
+html.xmas-on .site-header,
+html.xmas-on .site-header.scrolled {
+  background: var(--xmas-cranberry);
+  border-bottom-color: rgba(0, 0, 0, .18);
+}
+html.xmas-on .site-nav a { color: rgba(255, 255, 255, .82); }
+html.xmas-on .site-nav a:hover,
+html.xmas-on .site-nav a.active { color: #ffffff; }
+html.xmas-on .site-nav a.lang { border-color: rgba(255, 255, 255, .45); color: #ffffff; }
+html.xmas-on .site-nav a.lang:hover { background: rgba(255, 255, 255, .16); }
+html.xmas-on .site-nav a.social { color: rgba(255, 255, 255, .82); }
+html.xmas-on .site-nav a.social:hover { color: #ffffff; }
 
-/* keep the sticky bars opaque so the green doesn't bleed through */
-html.xmas-on .site-header { background: rgba(250, 249, 245, .92); border-bottom-color: rgba(197, 155, 39, .4); }
+html.xmas-on .site-footer {
+  background: var(--xmas-cranberry);
+  border-top-color: rgba(0, 0, 0, .18);
+  color: rgba(255, 255, 255, .85);
+}
+html.xmas-on .site-footer a { color: rgba(255, 255, 255, .85); }
+html.xmas-on .site-footer a:hover { color: #ffffff; }
+html.xmas-on .site-footer .foot-brand { color: #ffffff; }
+html.xmas-on .site-footer .social-links a {
+  color: rgba(255, 255, 255, .85);
+  border-color: rgba(255, 255, 255, .32);
+}
+html.xmas-on .site-footer .social-links a:hover { color: #ffffff; background: rgba(255, 255, 255, .14); }
+
+/* whiten the brown/gold wordmark so it reads on the red bars */
+html.xmas-on .site-header .brand img,
+html.xmas-on .site-footer .foot-brand img { filter: brightness(0) invert(1); }
+
+/* ---- Santa hat tucked on the logo ---- */
+html.xmas-on .brand { position: relative; }
+html.xmas-on .site-footer .foot-brand { position: relative; display: inline-block; }
+html.xmas-on .xmas-logo-deco {
+  position: absolute;
+  top: -13px; left: -4px;
+  width: 30px; height: 30px;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35));
+}
+html.xmas-on .xmas-logo-deco svg { width: 100%; height: 100%; display: block; }
+html.xmas-on .site-footer .foot-brand .xmas-logo-deco { top: -12px; left: -4px; width: 26px; height: 26px; }
+@media (max-width: 560px) {
+  html.xmas-on .brand .xmas-logo-deco { top: -11px; left: -4px; width: 25px; height: 25px; }
+}
+
+/* keep the mobile bottom bar opaque over the green */
 html.xmas-on .bottom-nav { background: rgba(250, 249, 245, .95); }
 
 /* ---- Hero: deepen the overlay toward evergreen ---- */

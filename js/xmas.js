@@ -55,6 +55,24 @@
       heroFull.parentNode.insertBefore(wrap, heroFull.nextSibling);
     }
 
+    // Little Santa hat tucked onto the logo (header + footer wordmark)
+    [].forEach.call(
+      document.querySelectorAll(".brand, .site-footer .foot-brand"),
+      function (el) {
+        if (el.querySelector(".xmas-logo-deco")) return;
+        var d = document.createElement("span");
+        d.className = "xmas-logo-deco";
+        d.setAttribute("aria-hidden", "true");
+        d.innerHTML =
+          '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M10 46 C14 20 34 10 50 18 C56 21 56 30 52 36 C44 44 24 48 10 46 Z" fill="#ec4a42" stroke="#7d1418" stroke-width="1.5"/>' +
+          '<rect x="7" y="42" width="48" height="11" rx="5.5" fill="#ffffff"/>' +
+          '<circle cx="52" cy="15" r="7.5" fill="#ffffff"/>' +
+          "</svg>";
+        el.appendChild(d);
+      }
+    );
+
     // Seasonal hero: crossfade the snow photo with the Christmas photo.
     // main.js keeps rotating the same <img> elements, so we just swap their
     // sources (and reframe). The relative path is derived from the existing
