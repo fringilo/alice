@@ -1,0 +1,109 @@
+/* ===========================================================
+   LaGioiatto – Seasonal holiday layer (Vianoce / Natale)
+   Inspired by the "Christmas" variants in the Stitch project.
+
+   Everything here is scoped under html.xmas-on, a class that
+   js/xmas.js adds only during the season (1 Dec – 6 Jan), so the
+   normal theme returns automatically afterwards.
+
+   To preview on demand:  ?xmas=force   (force on)  /  ?xmas=off
+   To remove entirely:     delete the xmas.css + xmas.js includes
+                           (lines after style.css and before </body>).
+   =========================================================== */
+
+html.xmas-on {
+  /* festive palette – evergreen pine, cranberry, antique gold */
+  --xmas-pine:       #1b4332;
+  --xmas-pine-soft:  #2d5a43;
+  --xmas-gold:       #c59b27;   /* decorative gold */
+  --xmas-gold-ink:   #8a6a12;   /* gold readable as text on cream */
+  --xmas-cranberry:  #9b2226;
+
+  /* shift the shared design tokens toward the holiday theme */
+  --primary:                 var(--xmas-pine);
+  --primary-container:       var(--xmas-pine-soft);
+  --on-primary-container:    #cfe6d7;
+  --surface-tint:            var(--xmas-gold-ink);
+  --secondary-container:     #e7efe8;   /* soft pine tint */
+  --on-secondary-container:  #1b4332;
+  --background:              #fbf8f3;
+}
+
+/* ---- Header: warm gold hairline ---- */
+html.xmas-on .site-header {
+  border-bottom-color: rgba(197, 155, 39, .4);
+}
+
+/* ---- Hero: deepen the overlay toward evergreen ---- */
+html.xmas-on .hero-full .hero-overlay {
+  background: linear-gradient(to top,
+    rgba(10, 36, 22, 0.78) 0%,
+    rgba(12, 46, 29, 0.34) 44%,
+    rgba(12, 46, 29, 0.06) 72%);
+}
+
+/* ---- Holiday greeting pill (injected on the homepage hero) ---- */
+html.xmas-on .xmas-greeting {
+  display: inline-flex; align-items: center; gap: 9px;
+  background: rgba(255, 255, 255, .93);
+  color: var(--xmas-cranberry);
+  border: 1px solid rgba(197, 155, 39, .55);
+  border-radius: var(--r-full);
+  padding: 7px 17px;
+  margin: 0 0 16px;
+  font-family: var(--font-label);
+  font-weight: 700; font-size: .78rem;
+  letter-spacing: .14em; text-transform: uppercase;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .14);
+  backdrop-filter: saturate(160%) blur(6px);
+}
+html.xmas-on .xmas-greeting .flake { color: var(--xmas-gold); font-size: .95rem; }
+
+/* ---- Cards & posts: subtle gold edge ---- */
+html.xmas-on .card,
+html.xmas-on .post,
+html.xmas-on .post-card {
+  border-color: rgba(197, 155, 39, .32);
+}
+html.xmas-on .card:hover { border-color: rgba(197, 155, 39, .6); }
+
+/* gold top accent bar on alt-section cards + post cards */
+html.xmas-on .post-card { position: relative; }
+html.xmas-on .post-card::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--xmas-cranberry), var(--xmas-gold), var(--xmas-pine));
+  z-index: 1;
+}
+
+/* ---- Stats row: gold hairline to match ---- */
+html.xmas-on .stats-row { border-top-color: rgba(197, 155, 39, .35); }
+html.xmas-on .stats-row .value { color: var(--xmas-pine); }
+
+/* ---- Section kickers already use --surface-tint (now gold) ---- */
+
+/* ===========================================================
+   Snowfall  (built by js/xmas.js; disabled for reduced motion)
+   =========================================================== */
+#xmas-snow {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 45;              /* above content, below header/nav/lightbox */
+}
+.xmas-flake {
+  position: absolute;
+  top: -6vh;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, .5);
+  will-change: transform;
+  animation-name: xmas-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes xmas-fall {
+  0%   { transform: translateY(-6vh)  translateX(0)            rotate(0deg); }
+  100% { transform: translateY(112vh) translateX(var(--drift, 24px)) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #xmas-snow { display: none !important; }
+}
