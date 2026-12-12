@@ -156,11 +156,19 @@ function renderPosts(targetId, limit) {
     const { html: bodyHtml, used } = placeInlinePhotos(pick(p, "body") || "", photos, idx);
 
     const rest = photos.map((ph, i) => ({ ph, i })).filter(x => !used.has(x.i));
-    const photosHtml = rest.length === 1
-      ? `<img class="post-photo" src="${rest[0].ph.src}" alt="${rest[0].ph.caption}"
-           loading="lazy" data-post="${idx}" data-i="${rest[0].i}">`
-      : rest.length > 1
-        ? `<div class="post-photos${rest.length === 2 ? " cols-2" : ""}">${rest.map(x =>
+    /* the title photo (cover = index 0) leads the post as a large hero image,
+       unless it was already placed inside the text via a [foto1] marker */
+    let lead = null, gridItems = rest;
+    if (rest.length && rest[0].i === 0) { lead = rest[0]; gridItems = rest.slice(1); }
+    const leadHtml = lead
+      ? `<img class="post-photo post-lead" src="${lead.ph.src}" alt="${lead.ph.caption}"
+           loading="lazy" data-post="${idx}" data-i="${lead.i}">`
+      : "";
+    const photosHtml = gridItems.length === 1
+      ? `<img class="post-photo" src="${gridItems[0].ph.src}" alt="${gridItems[0].ph.caption}"
+           loading="lazy" data-post="${idx}" data-i="${gridItems[0].i}">`
+      : gridItems.length > 1
+        ? `<div class="post-photos${gridItems.length === 2 ? " cols-2" : ""}">${gridItems.map(x =>
             `<img class="post-photo" src="${x.ph.src}" alt="${x.ph.caption}"
               loading="lazy" data-post="${idx}" data-i="${x.i}">`).join("")}</div>`
         : "";
@@ -189,6 +197,7 @@ function renderPosts(targetId, limit) {
       <h2>${titleHtml}</h2>
       <div class="meta">${formatDate(p.date)}${tags
         .map(t => `<span class="tag">${t}</span>`).join("")}${viewsHtml}</div>
+      ${leadHtml}
       ${photosHtml}
       ${audioHtml}
       <div class="post-body">${bodyHtml}</div>

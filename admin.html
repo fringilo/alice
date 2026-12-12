@@ -62,6 +62,12 @@
     }
     .item-row button:hover { color: var(--primary); border-color: var(--primary); }
     .item-row button.del:hover { color: #ba1a1a; border-color: #ba1a1a; }
+    .item-row button:disabled { opacity: .35; cursor: default; }
+    .item-row button:disabled:hover { color: var(--on-surface-variant); border-color: var(--outline-variant); }
+    .item-row button.star.is-title {
+      color: var(--primary); border-color: var(--primary); opacity: 1; cursor: default;
+    }
+    .item-row button.star:not(.is-title):hover { color: #c8860a; border-color: #c8860a; }
     .item-row .row-album {
       flex-shrink: 0; max-width: 150px; padding: 7px 10px;
       border: 1px solid var(--outline-variant); border-radius: var(--r-sm);
@@ -419,7 +425,7 @@ if (!window.FIREBASE_CONFIG) {
         editingHasCover = !!p.image;
         $("post-replace-cover").checked = false;
         show("post-replace-cover-wrap", editingHasCover);
-        renderPostExtras(p._id, p.image);
+        renderPostExtras(p._id);
         window.scrollTo({ top: 0, behavior: "smooth" });
       },
       onDel: async () => {
@@ -448,36 +454,84 @@ if (!window.FIREBASE_CONFIG) {
   };
   $("post-cancel").addEventListener("click", resetPostForm);
 
-  /* extra photos of a post (postImages collection) */
-  async function renderPostExtras(postId, cover) {
+  /* photos of a post: cover (post.image = foto1) + extras (postImages collection).
+     The title photo is an explicit, changeable choice here – not the upload order. */
+  async function renderPostExtras(postId) {
     const box = $("post-extra-photos");
     box.classList.remove("hidden");
-    const imgs = (await loadList("postImages"))
+    const post = (await loadList("posts")).find(p => p._id === postId);
+    const cover = post ? (post.image || "") : "";
+    const extras = (await loadList("postImages"))
       .filter(x => x.postId === postId)
       .sort((a, b) => (a.order || 0) - (b.order || 0));
+
+    /* keep the form's "replace cover" control in sync with reality */
+    editingHasCover = !!cover;
+    show("post-replace-cover-wrap", editingHasCover);
 
     /* numbering must match main.js: cover = 1, then extras in order */
     const items = [];
     if (cover) items.push({ src: cover, cover: true });
-    imgs.forEach(x => items.push({ src: x.src, doc: x }));
+    extras.forEach(x => items.push({ src: x.src, doc: x }));
 
     box.innerHTML = items.length
       ? `<div class="field"><label>Fotky príspevku – čísla pre značky v texte</label>
-         <div class="hint">Napr. <code>[foto1]</code> vloží prvú fotku na to miesto v texte.</div></div>`
+         <div class="hint">Hviezdička ⭐ určí <b>úvodnú fotku</b> (č. 1 – zobrazí sa veľká navrchu príspevku).
+         Šípkami meníš poradie ostatných. Napr. <code>[foto1]</code> vloží prvú fotku na to miesto v texte.</div></div>`
       : "";
+
     items.forEach((it, i) => {
       const div = document.createElement("div");
       div.className = "item-row";
+      const extraPos = it.doc ? extras.findIndex(e => e._id === it.doc._id) : -1;
       div.innerHTML = `<img src="${it.src}" alt="">
         <div class="grow"><div class="t"><code>[foto${i + 1}]</code></div>
         <div class="d">${it.cover ? "úvodná fotka" : ""}</div></div>
-        ${it.doc ? `<button class="del" type="button" title="Vymazať"><span class="material-symbols-outlined">delete</span></button>` : ""}`;
-      if (it.doc) div.querySelector(".del").addEventListener("click", async () => {
-        if (!confirmDel()) return;
-        await deleteDoc(doc(db, "postImages", it.doc._id));
-        toast("Fotka vymazaná.");
-        renderPostExtras(postId, cover);
+        ${it.cover
+          ? `<button type="button" class="star is-title" title="Úvodná fotka" disabled><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">star</span></button>`
+          : `<button type="button" class="star" title="Nastaviť ako úvodnú fotku"><span class="material-symbols-outlined">star</span></button>`}
+        ${it.doc ? `<button type="button" class="up" title="Posunúť vyššie" ${extraPos <= 0 ? "disabled" : ""}><span class="material-symbols-outlined">arrow_upward</span></button>
+                    <button type="button" class="down" title="Posunúť nižšie" ${extraPos >= extras.length - 1 ? "disabled" : ""}><span class="material-symbols-outlined">arrow_downward</span></button>` : ""}
+        <button class="del" type="button" title="Vymazať"><span class="material-symbols-outlined">delete</span></button>`;
+
+      /* ⭐ make this extra the title: swap its image with the current cover */
+      if (!it.cover) div.querySelector(".star").addEventListener("click", async () => {
+        try {
+          await updateDoc(doc(db, "posts", postId), { image: it.doc.src });
+          if (cover) await updateDoc(doc(db, "postImages", it.doc._id), { src: cover });
+          else await deleteDoc(doc(db, "postImages", it.doc._id));
+          toast("Úvodná fotka zmenená.");
+          await renderPostExtras(postId);
+          renderPostsList();
+        } catch (err) { toast("Zmena zlyhala: " + (err.code || err.message)); }
       });
+
+      /* ↑ ↓ reorder extras by swapping their order values */
+      const swap = async (a, b) => {
+        try {
+          const ao = a.order || 0, bo = b.order || 0;
+          await updateDoc(doc(db, "postImages", a._id), { order: bo });
+          await updateDoc(doc(db, "postImages", b._id), { order: ao });
+          await renderPostExtras(postId);
+        } catch (err) { toast("Zmena poradia zlyhala: " + (err.code || err.message)); }
+      };
+      if (it.doc && extraPos > 0)
+        div.querySelector(".up").addEventListener("click", () => swap(extras[extraPos], extras[extraPos - 1]));
+      if (it.doc && extraPos < extras.length - 1)
+        div.querySelector(".down").addEventListener("click", () => swap(extras[extraPos], extras[extraPos + 1]));
+
+      /* delete: remove an extra, or clear the cover */
+      div.querySelector(".del").addEventListener("click", async () => {
+        if (!confirmDel()) return;
+        try {
+          if (it.cover) await updateDoc(doc(db, "posts", postId), { image: null });
+          else await deleteDoc(doc(db, "postImages", it.doc._id));
+          toast("Fotka vymazaná.");
+          await renderPostExtras(postId);
+          renderPostsList();
+        } catch (err) { toast("Mazanie zlyhalo: " + (err.code || err.message)); }
+      });
+
       box.appendChild(div);
     });
   }

@@ -516,6 +516,11 @@ section.block.alt .timeline li::before { border-color: var(--surface-container-l
 }
 .post img { border-radius: var(--r-lg); margin: var(--sp-sm) 0; }
 .post .post-photo { cursor: zoom-in; }
+/* title photo shown as a large lead image at the top of the post */
+.post .post-lead {
+  display: block; width: 100%; max-height: 460px; object-fit: cover;
+  border-radius: var(--r-lg); margin: var(--sp-sm) 0 var(--sp-md);
+}
 /* photo placed inside the text via a [foto1] marker */
 .post-figure { margin: var(--sp-md) 0; }
 .post-figure img {
