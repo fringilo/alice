@@ -521,18 +521,10 @@ section.block.alt .timeline li::before { border-color: var(--surface-container-l
   display: block; width: 100%; max-height: 460px; object-fit: cover;
   border-radius: var(--r-lg); margin: var(--sp-sm) 0 var(--sp-md);
 }
-/* photo placed inside the text via a [foto1] marker – floats to the side so
-   the text wraps around it, alternating right/left. Height is capped so tall
-   portrait photos don't tower over a short paragraph and leave a big gap. */
-.post-figure {
-  float: right; clear: both;
-  width: auto; max-width: 42%;
-  margin: 6px 0 16px 24px;
-}
-.post-figure:nth-of-type(even) {
-  float: left;
-  margin: 6px 24px 16px 0;
-}
+/* photo placed inside the text via a [foto1] marker.
+   main.js (layoutInlinePhotos) puts each photo in a row with its own text,
+   so a photo always stays next to its paragraph. */
+.post-figure { margin: var(--sp-md) 0; }
 .post-figure img {
   display: block;
   max-height: 300px; width: auto; max-width: 100%; height: auto;
@@ -542,14 +534,48 @@ section.block.alt .timeline li::before { border-color: var(--surface-container-l
   font-family: var(--font-label); font-size: .82rem;
   color: var(--secondary); text-align: center; margin-top: 8px;
 }
-/* make sure the post box grows past its floated photos */
+
+/* photo + its paragraph(s) side by side, alternating sides */
+.post-media {
+  display: flex; align-items: center; gap: 28px;
+  margin: var(--sp-md) 0;
+}
+.post-media.photo-right { flex-direction: row-reverse; }
+.post-media .post-figure { flex: 0 0 auto; max-width: 42%; margin: 0; }
+.post-media-text { flex: 1 1 0; min-width: 0; }
+.post-media-text > :last-child { margin-bottom: 0; }
+/* long text: wrap it under the photo instead of leaving space below the photo */
+.post-media.wrap { display: flow-root; }
+.post-media.wrap .post-figure { float: right; margin: 4px 0 12px 28px; }
+.post-media.wrap.photo-left .post-figure { float: left; margin: 4px 28px 12px 0; }
+
+/* photos back to back (or with no text after them): side by side */
+.post-figure-row {
+  display: grid; grid-template-columns: repeat(var(--n, 3), 1fr);
+  gap: 12px; margin: var(--sp-md) 0;
+}
+.post-figure-row .post-figure { margin: 0; }
+.post-figure-row .post-figure img {
+  width: 100%; height: 260px; max-height: none; object-fit: cover;
+}
+.post-figure-row.single { display: flex; justify-content: center; }
+.post-figure-row.single .post-figure img {
+  width: auto; height: auto; max-height: 360px; object-fit: initial;
+}
+
 .post-body::after { content: ""; display: block; clear: both; }
-/* on phones the float looks cramped – go full width again */
+
+/* phones: photo above its text, full width */
 @media (max-width: 560px) {
-  .post-figure, .post-figure:nth-of-type(even) {
-    float: none; width: 100%; max-width: none; margin: var(--sp-md) 0;
+  .post-media, .post-media.photo-right {
+    flex-direction: column; align-items: stretch; gap: 12px;
   }
-  .post-figure img { max-height: none; }
+  .post-media .post-figure { max-width: none; }
+  .post-media .post-figure img { width: 100%; max-height: none; }
+  .post-media.wrap .post-figure,
+  .post-media.wrap.photo-left .post-figure { float: none; margin: 0 0 12px; }
+  .post-figure-row { grid-template-columns: repeat(2, 1fr); }
+  .post-figure-row .post-figure img { height: 150px; }
 }
 .post-photos {
   display: grid; grid-template-columns: repeat(3, 1fr);

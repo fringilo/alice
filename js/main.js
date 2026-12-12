@@ -62,6 +62,52 @@ function placeInlinePhotos(body, photos, postIdx) {
   return { html, used };
 }
 
+/* ties every inline photo to the text that follows it, so a photo can never
+   drift away from its paragraph (plain floats did, leaving photos stacked
+   with empty space beside them when the paragraphs are short):
+   - one photo + its text  → .post-media: photo beside the text, alternating
+                             sides; a long text wraps under the photo instead
+   - photos back to back,
+     or nothing after them → .post-figure-row: photos side by side          */
+const WRAP_UNDER_CHARS = 600;
+function layoutInlinePhotos(html) {
+  const box = document.createElement("div");
+  box.innerHTML = html;
+  const isFig = n => n.nodeType === 1 && n.matches("figure.post-figure");
+  const nodes = [...box.childNodes].filter(n => n.nodeType === 1 || n.textContent.trim());
+  if (!nodes.some(isFig)) return html;
+
+  const out = document.createElement("div");
+  let side = 0;
+  for (let i = 0; i < nodes.length;) {
+    if (!isFig(nodes[i])) { out.appendChild(nodes[i++]); continue; }
+    const figs = [];
+    while (i < nodes.length && isFig(nodes[i])) figs.push(nodes[i++]);
+    const text = [];
+    while (i < nodes.length && !isFig(nodes[i])) text.push(nodes[i++]);
+
+    if (figs.length === 1 && text.length) {
+      const len = text.reduce((s, t) => s + t.textContent.trim().length, 0);
+      const sec = document.createElement("div");
+      sec.className = `post-media ${side++ % 2 ? "photo-left" : "photo-right"}` +
+        (len > WRAP_UNDER_CHARS ? " wrap" : "");
+      const tb = document.createElement("div");
+      tb.className = "post-media-text";
+      text.forEach(t => tb.appendChild(t));
+      sec.append(figs[0], tb);
+      out.appendChild(sec);
+    } else {
+      const row = document.createElement("div");
+      row.className = "post-figure-row" + (figs.length === 1 ? " single" : "");
+      row.style.setProperty("--n", Math.min(figs.length, 3));
+      figs.forEach(f => row.appendChild(f));
+      out.appendChild(row);
+      text.forEach(t => out.appendChild(t));
+    }
+  }
+  return out.innerHTML;
+}
+
 /* strip markers for read-aloud / any plain-text use */
 function stripPhotoMarkers(body) {
   return String(body || "").replace(PHOTO_MARKER, "");
@@ -153,7 +199,8 @@ function renderPosts(targetId, limit) {
     const photos = photoSets[idx];
 
     /* [foto1] / [photo1] markers in the body place a photo inside the text */
-    const { html: bodyHtml, used } = placeInlinePhotos(pick(p, "body") || "", photos, idx);
+    const { html: placedHtml, used } = placeInlinePhotos(pick(p, "body") || "", photos, idx);
+    const bodyHtml = layoutInlinePhotos(placedHtml);
 
     const rest = photos.map((ph, i) => ({ ph, i })).filter(x => !used.has(x.i));
     /* the title photo (cover = index 0) leads the post as a large hero image,
