@@ -521,19 +521,21 @@ section.block.alt .timeline li::before { border-color: var(--surface-container-l
   display: block; width: 100%; max-height: 460px; object-fit: cover;
   border-radius: var(--r-lg); margin: var(--sp-sm) 0 var(--sp-md);
 }
-/* photo placed inside the text via a [foto1] marker –
-   floats to the side so the text wraps around it; alternates left/right */
+/* photo placed inside the text via a [foto1] marker – floats to the side so
+   the text wraps around it, alternating right/left. Height is capped so tall
+   portrait photos don't tower over a short paragraph and leave a big gap. */
 .post-figure {
   float: right; clear: both;
-  width: 42%; max-width: 340px;
-  margin: 4px 0 16px 24px;
+  width: auto; max-width: 42%;
+  margin: 6px 0 16px 24px;
 }
 .post-figure:nth-of-type(even) {
   float: left;
-  margin: 4px 24px 16px 0;
+  margin: 6px 24px 16px 0;
 }
 .post-figure img {
-  display: block; width: 100%; height: auto;
+  display: block;
+  max-height: 300px; width: auto; max-width: 100%; height: auto;
   border-radius: var(--r-lg); margin: 0; cursor: zoom-in;
 }
 .post-figure figcaption {
@@ -547,6 +549,7 @@ section.block.alt .timeline li::before { border-color: var(--surface-container-l
   .post-figure, .post-figure:nth-of-type(even) {
     float: none; width: 100%; max-width: none; margin: var(--sp-md) 0;
   }
+  .post-figure img { max-height: none; }
 }
 .post-photos {
   display: grid; grid-template-columns: repeat(3, 1fr);
