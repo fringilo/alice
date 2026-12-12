@@ -83,7 +83,7 @@
       heroImgs[0].src = base + "hero-snow.jpg";
       heroImgs[0].style.objectPosition = "50% 48%";
       heroImgs[1].src = base + "hero-xmas.jpg";
-      heroImgs[1].style.objectPosition = "50% 60%";
+      heroImgs[1].style.objectPosition = "45% 42%";
     }
 
     // Snowfall – skipped when the user prefers reduced motion
